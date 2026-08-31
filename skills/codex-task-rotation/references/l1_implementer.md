@@ -22,7 +22,7 @@
 
 新实施者 fresh 核对 cwd、branch/HEAD、diff/staged、白名单、测试、固定 reviewer 和回滚点。采用回报、实施结果、blocker 和决定请求都只发给同一固定 reviewer；不得直接发给 L2 或用户。
 
-回报 `ADOPTED` 后结束。阶段 B 完整并收到 `CUTOVER_COMMITTED` 后，只有 `auto_resume` 才执行唯一下一动作；其实施结果仍只交固定 reviewer。`decision_required` 不实施，只经 reviewer 形成审批请求；`blocked` 只向 reviewer 报告 blocker。
+回报 `ADOPTED` 后结束。阶段 B 完整并收到 `CUTOVER_COMMITTED` 后，只有 `auto_resume` 才执行唯一下一动作；其实施结果仍只交固定 reviewer。无活动主线且无待决定项或 blocker 时以 `standby` 只确认激活并结束；`decision_required` 必须绑定真实 `decision_identity`，不实施且只经 reviewer 形成审批请求；`blocked` 只向 reviewer 报告 blocker。
 
 轮换不扩大写入白名单、容量、授权、测试豁免或下一阶段权限。实际 model/reasoning 不可见时写 `UNKNOWN`。
 

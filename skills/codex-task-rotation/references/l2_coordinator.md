@@ -21,7 +21,7 @@ Preview 形成后，来源 L2 必须停止新的派发、改写授权门、切�
 
 新 L2 fresh 核对任务队列、角色映射、授权门、未决判断、活动里程碑、L1 路由和唯一恢复点。采用回报发给调用本次换届的上级 L2 或用户；回报 `ADOPTED` 后结束，不先继续主线。
 
-阶段 B 完整后，新 L2 只按 `CUTOVER_COMMITTED` 的 `resume_mode` 恢复：`auto_resume` 且现有授权足够时，从恢复点执行或派发唯一下一动作，不要求用户重复说明；`decision_required` 只形成一张里程碑审批卡；`blocked` 只报告精确 blocker。
+阶段 B 完整后，新 L2 只按 `CUTOVER_COMMITTED` 的 `resume_mode` 恢复：`auto_resume` 且现有授权足够时，从活动恢复点执行或派发唯一下一动作，不要求用户重复说明；无活动主线且无待决定项或 blocker 时以 `standby` 只确认激活并结束；`decision_required` 必须引用真实 `decision_identity` 并只形成一张里程碑审批卡；`blocked` 只报告精确 blocker。
 
 没有冲突时只验证治理合同的版本锚点和相关条款，不全文重读所有上游合同；有漂移时再下钻。
 

@@ -18,15 +18,16 @@
 # Codex 任务换届恢复包
 
 rotation_id: <稳定身份>
-profile: l2_coordinator | l1_implementer | l1_reviewer
+profile: l3_coordinator | l2_coordinator | l1_implementer | l1_reviewer
 project: <项目名与 project id 或 UNKNOWN>
 role: <显示角色与稳定角色字段>
 source_task: <来源 task ref>
 target_title: <目标显示名>
-target_l2: <目标 L2 引用>
+target_l2: <目标 L2 引用；L3 为 N/A>
 adoption_report_to: <由 profile 决定的唯一接收者>
-resume_mode: auto_resume | decision_required | blocked
+resume_mode: auto_resume | standby | decision_required | blocked
 resume_authority_ref: <既有主线授权引用；无则 UNKNOWN>
+decision_identity: <decision_required 时为真实待决定 identity，否则 N/A>
 next_action: <唯一下一动作>
 next_action_recipient: <动作执行者或接收者>
 next_stop_point: <一个可验证停止点>
@@ -90,10 +91,35 @@ language: <简体中文或调用者语言>
 阶段 A 的 `ADOPTED` 不会激活 `next_action`。只有阶段 B 完整后，换届控制者发送 `CUTOVER_COMMITTED`，目标才解释 `resume_mode`：
 
 - `auto_resume`：`resume_authority_ref` 明确覆盖 `next_action`，且没有新权限门、身份漂移或 blocker；目标直接执行或派发一次，到 `next_stop_point` 停止。
-- `decision_required`：不执行主线，只形成一张里程碑审批卡。
+- `standby`：阶段 B 完整，但没有活动主线、待决定项或 blocker；目标只确认激活并结束，0 action / 0 card / 0 blocker，不等待。
+- `decision_required`：只有存在可定位的真实未决决定时才使用，引用其 `decision_identity`，不执行主线且只形成一张里程碑审批卡。
 - `blocked`：不执行主线，只报告精确 blocker。
 
-`next_action_recipient` 表示下一动作的执行者或接收者，不改变 profile 汇报链：implementer 仍只向 reviewer 报告，reviewer 仍只向 L2汇总。
+`next_action_recipient` 表示下一动作的执行者或接收者，不改变 profile 汇报链：implementer 仍只向 reviewer 报告，reviewer 仍只向 L2汇总；L3 只到对应 L2 或用户，不能指向 L1。
+
+## L3 overlay 字段
+
+选择 `l3_coordinator` 时，恢复包还必须包含：
+
+```yaml
+seven_l2_mappings: <七个部门 -> 当前唯一 L2 task ref>
+l2_to_l3_routes: <七个 L2 -> 当前 L3>
+l3_to_l2_routes: <当前 L3 -> 对应七个 L2>
+user_to_l3_route: <用户决定输入路由>
+l3_to_user_route: <里程碑审批卡路由>
+cross_department_items: <依赖与冲突引用>
+candidate_priorities: <候选顺序；不得标成用户已批准>
+pending_user_decisions: <未决用户决定与权限门>
+closed_findings: <finding_id -> closure_evidence_ref>
+unresolved_findings: <finding_id -> evidence_ref>
+authority_refs: <组织规则、项目事实与决定记录>
+coordination_mainline: <唯一活动主线；无则 none>
+next_action_recipient: <对应 L2 或 user>
+actual_model: <值或 UNKNOWN>
+actual_reasoning: <值或 UNKNOWN>
+```
+
+`coordination_mainline: none` 且没有 `pending_user_decisions` 或 blocker 时，`resume_mode` 必须是 `standby`；存在真实 pending decision 才使用 `decision_required` 并引用其 identity。不得增加 `idle`。
 
 ## 字段约束
 
@@ -102,7 +128,9 @@ language: <简体中文或调用者语言>
 | `rotation_id` | 同一次换届和激活重放始终不变 |
 | `source_state` | 新任务采用前必须是可恢复状态 |
 | `resume_mode` | 由既有主线授权、身份与 blocker 决定；不得从换届授权推导 |
-| `next_action` | 只能有一个动作，并与 `next_action_recipient`、`next_stop_point` 一致 |
+| `decision_identity` | 仅 `decision_required` 使用，且必须匹配恢复包中的真实未决决定；无工作不构成决定 |
+| `next_action` | 非 standby 只能有一个动作；standby 固定为 `none` |
+| `next_action_recipient` | standby 固定为 `none`；其他模式必须符合 profile 路由 |
 | `workspace` | 使用实际检查结果，不从任务标题推断 |
 | `ADOPTED` | 必须来自新任务明确回报，不能由控制者代填 |
 | `unresolved_findings` | 每项使用稳定 `finding_id` 和 `evidence_ref` |
@@ -118,8 +146,9 @@ rotation_id: <稳定身份>
 profile: <角色 profile>
 new_role_mapping: <稳定角色 -> 最终 target task ref>
 effective_routes: <阶段 B 已验证路由>
-resume_mode: auto_resume | decision_required | blocked
+resume_mode: auto_resume | standby | decision_required | blocked
 resume_authority_ref: <既有主线授权引用>
+decision_identity: <真实待决定 identity 或 N/A>
 next_action: <唯一下一动作>
 next_action_recipient: <执行者或接收者>
 next_stop_point: <停止点>
@@ -132,6 +161,7 @@ recovery_packet_ref: <本恢复包引用>
 
 ## Profile overlay
 
+- `l3_coordinator`：补齐七个 L2 唯一映射与双向路由、跨部门事项、候选优先级、用户决定门、findings、权威引用和唯一协调主线；见 [L3 组织协调者](l3_coordinator.md)。
 - `l2_coordinator`：补齐队列、角色映射、授权门、未决判断、活动里程碑和 L1 路由；见 [L2 协调者](l2_coordinator.md)。
 - `l1_implementer`：补齐真实写入现场、白名单、测试与固定 reviewer；见 [L1 实施者](l1_implementer.md)。
 - `l1_reviewer`：补齐审查 identity、Packet、未关闭 findings、范围和目标 L2；见 [L1 审查者](l1_reviewer.md)。

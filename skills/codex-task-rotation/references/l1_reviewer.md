@@ -24,7 +24,7 @@
 
 新 reviewer 的采用回报和 Review 汇总只发给目标 L2。Reviewer 不直接指挥实施者；需要修订时通过 Review 结论由 L2继续指派。
 
-回报 `ADOPTED` 后结束。阶段 B 完整并收到 `CUTOVER_COMMITTED` 后，只有 `auto_resume` 才从 Packet 恢复点执行唯一 fresh 审查动作，结果仍只向 L2汇总；`decision_required` 只向 L2形成一张里程碑审批卡；`blocked` 只向 L2报告精确 blocker。
+回报 `ADOPTED` 后结束。阶段 B 完整并收到 `CUTOVER_COMMITTED` 后，只有 `auto_resume` 才从活动 Packet 恢复点执行唯一 fresh 审查动作，结果仍只向 L2汇总；无活动主线且无待决定项或 blocker 时以 `standby` 只确认激活并结束；`decision_required` 必须绑定真实 `decision_identity`，只向 L2形成一张里程碑审批卡；`blocked` 只向 L2报告精确 blocker。
 
 实施者汇报目标只能在新 reviewer 取得最终 task ref 并明确 `ADOPTED` 后切换。切换前保持旧 reviewer 和原路由，避免审查空窗；只有 `clientThreadId` 不足以切换。
 
