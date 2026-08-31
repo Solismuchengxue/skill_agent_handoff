@@ -1,0 +1,7 @@
+interface:
+  display_name: "Codex 任务换届"
+  short_description: "按角色保留项目事实、权限与汇报链，安全轮换 Codex 执行任务"
+  default_prompt: "使用 $codex-task-rotation 为当前角色生成换届预览并安全轮换任务。"
+
+policy:
+  allow_implicit_invocation: false

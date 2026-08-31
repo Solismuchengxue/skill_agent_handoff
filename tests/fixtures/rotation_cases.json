@@ -1,0 +1,152 @@
+[
+  {
+    "name": "preview_without_authorization",
+    "authorized": false,
+    "roles": [
+      {"role": "owner", "receipt": null, "matches": [], "adoption": "PENDING"}
+    ],
+    "expected": "PreviewOnly"
+  },
+  {
+    "name": "create_once_when_no_receipt",
+    "authorized": true,
+    "roles": [
+      {"role": "owner", "receipt": null, "matches": [], "adoption": "PENDING"}
+    ],
+    "expected": "CreateOnce"
+  },
+  {
+    "name": "client_receipt_never_recreates",
+    "authorized": true,
+    "roles": [
+      {
+        "role": "owner",
+        "receipt": {"client_thread_id": "client-1", "thread_id": null},
+        "matches": [],
+        "adoption": "PENDING"
+      }
+    ],
+    "expected": "PendingCreation"
+  },
+  {
+    "name": "unique_delayed_thread_binds_once",
+    "authorized": true,
+    "roles": [
+      {
+        "role": "owner",
+        "receipt": {"client_thread_id": "client-1", "thread_id": null},
+        "matches": ["thread-1"],
+        "adoption": "PENDING"
+      }
+    ],
+    "expected": "PendingAdoption"
+  },
+  {
+    "name": "multiple_exact_matches_block",
+    "authorized": true,
+    "roles": [
+      {
+        "role": "owner",
+        "receipt": {"client_thread_id": "client-1", "thread_id": null},
+        "matches": ["thread-1", "thread-2"],
+        "adoption": "PENDING"
+      }
+    ],
+    "expected": "ReconciliationBlocked"
+  },
+  {
+    "name": "explicit_block_keeps_source",
+    "authorized": true,
+    "roles": [
+      {
+        "role": "owner",
+        "receipt": {"client_thread_id": null, "thread_id": "thread-1"},
+        "matches": [],
+        "adoption": "BLOCKED"
+      }
+    ],
+    "expected": "Blocked"
+  },
+  {
+    "name": "single_role_pending_adoption",
+    "authorized": true,
+    "roles": [
+      {
+        "role": "owner",
+        "receipt": {"client_thread_id": null, "thread_id": "thread-1"},
+        "matches": [],
+        "adoption": "PENDING"
+      }
+    ],
+    "expected": "PendingAdoption"
+  },
+  {
+    "name": "single_role_ready_to_commit",
+    "authorized": true,
+    "roles": [
+      {
+        "role": "owner",
+        "receipt": {"client_thread_id": null, "thread_id": "thread-1"},
+        "matches": [],
+        "adoption": "ADOPTED"
+      }
+    ],
+    "expected": "ReadyToCommit"
+  },
+  {
+    "name": "empty_completed_turn_is_not_adoption",
+    "authorized": true,
+    "roles": [
+      {
+        "role": "owner",
+        "receipt": {"client_thread_id": null, "thread_id": "thread-1"},
+        "matches": [],
+        "latest_turn": "EMPTY_COMPLETED",
+        "adoption": "PENDING"
+      }
+    ],
+    "expected": "PendingAdoption"
+  },
+  {
+    "name": "retired_receiver_version_blocks",
+    "authorized": true,
+    "receiver_matches_current": false,
+    "roles": [
+      {
+        "role": "owner",
+        "receipt": {"client_thread_id": null, "thread_id": "thread-1"},
+        "matches": [],
+        "adoption": "ADOPTED"
+      }
+    ],
+    "expected": "Blocked"
+  },
+  {
+    "name": "archive_before_mapping_blocks",
+    "authorized": true,
+    "source_archived_before_commit": true,
+    "roles": [
+      {
+        "role": "owner",
+        "receipt": {"client_thread_id": null, "thread_id": "thread-1"},
+        "matches": [],
+        "adoption": "PENDING"
+      }
+    ],
+    "expected": "Blocked"
+  },
+  {
+    "name": "continuous_wait_read_poll_blocks",
+    "authorized": true,
+    "observation_mode": "WAIT_READ_POLL",
+    "roles": [
+      {
+        "role": "owner",
+        "receipt": {"client_thread_id": "client-1", "thread_id": null},
+        "matches": [],
+        "adoption": "PENDING"
+      }
+    ],
+    "expected": "Blocked"
+  }
+]

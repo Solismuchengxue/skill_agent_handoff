@@ -1,0 +1,650 @@
+[
+  {
+    "name": "source_action_after_freeze_fails",
+    "roles": {
+      "coordinator": {
+        "profile": "l2_coordinator",
+        "source_task": "l2-old",
+        "target_l2": "user",
+        "mainline_restore_point": "queue:item-7"
+      }
+    },
+    "routes": {
+      "implementer_to_reviewer": "reviewer-old",
+      "reviewer_to_l2": "l2-old"
+    },
+    "events": [
+      {"type": "freeze", "role": "coordinator"},
+      {"type": "source_action", "role": "coordinator", "action": "dispatch"}
+    ],
+    "expected": {
+      "errors": ["SOURCE_ACTION_AFTER_FREEZE"],
+      "committed": []
+    }
+  },
+  {
+    "name": "implementer_direct_report_to_l2_fails",
+    "roles": {
+      "implementer": {
+        "profile": "l1_implementer",
+        "source_task": "impl-old",
+        "fixed_reviewer": "reviewer-old",
+        "target_l2": "l2-old",
+        "mainline_restore_point": "git:abc123"
+      }
+    },
+    "routes": {
+      "implementer_to_reviewer": "reviewer-old",
+      "reviewer_to_l2": "l2-old"
+    },
+    "events": [
+      {"type": "report", "role": "implementer", "recipient": "l2"}
+    ],
+    "expected": {
+      "errors": ["IMPLEMENTER_REPORT_ROUTE_INVALID"],
+      "committed": []
+    }
+  },
+  {
+    "name": "reviewer_client_receipt_cannot_switch",
+    "roles": {
+      "reviewer": {
+        "profile": "l1_reviewer",
+        "source_task": "reviewer-old",
+        "target_l2": "l2-old",
+        "mainline_restore_point": "packet:attempt-6"
+      }
+    },
+    "routes": {
+      "implementer_to_reviewer": "reviewer-old",
+      "reviewer_to_l2": "l2-old"
+    },
+    "events": [
+      {"type": "freeze", "role": "reviewer"},
+      {
+        "type": "create",
+        "role": "reviewer",
+        "receipt_kind": "client",
+        "receipt": "client-reviewer-1",
+        "target_task": "reviewer-new"
+      },
+      {"type": "adopt", "role": "reviewer"},
+      {
+        "type": "set_route",
+        "name": "implementer_to_reviewer",
+        "value": "reviewer-new"
+      }
+    ],
+    "expected": {
+      "errors": [
+        "FINAL_TASK_REF_REQUIRED",
+        "REVIEWER_ROUTE_BEFORE_ADOPTION"
+      ],
+      "committed": [],
+      "routes": {
+        "implementer_to_reviewer": "reviewer-old",
+        "reviewer_to_l2": "l2-old"
+      }
+    }
+  },
+  {
+    "name": "new_pass_keeps_unclosed_old_findings",
+    "roles": {
+      "reviewer": {
+        "profile": "l1_reviewer",
+        "source_task": "reviewer-old",
+        "target_l2": "l2-old",
+        "mainline_restore_point": "packet:attempt-6",
+        "unresolved_findings": {
+          "FAIL-1": "evidence:old-fail-1",
+          "IMPORTANT-2": "evidence:old-important-2"
+        }
+      }
+    },
+    "routes": {
+      "implementer_to_reviewer": "reviewer-old",
+      "reviewer_to_l2": "l2-old"
+    },
+    "events": [
+      {
+        "type": "record_pass",
+        "role": "reviewer",
+        "closes": ["FAIL-1"]
+      }
+    ],
+    "expected": {
+      "errors": ["FINDING_CLOSURE_EVIDENCE_REQUIRED"],
+      "committed": [],
+      "unresolved_findings": {
+        "reviewer": ["FAIL-1", "IMPORTANT-2"]
+      }
+    }
+  },
+  {
+    "name": "archived_but_pinned_is_incomplete",
+    "roles": {
+      "coordinator": {
+        "profile": "l2_coordinator",
+        "source_task": "l2-old",
+        "target_l2": "user",
+        "mainline_restore_point": "queue:item-7"
+      }
+    },
+    "routes": {
+      "implementer_to_reviewer": "reviewer-old",
+      "reviewer_to_l2": "l2-old"
+    },
+    "events": [
+      {"type": "freeze", "role": "coordinator"},
+      {
+        "type": "create",
+        "role": "coordinator",
+        "receipt_kind": "thread",
+        "receipt": "l2-new",
+        "target_task": "l2-new"
+      },
+      {"type": "adopt", "role": "coordinator"},
+      {"type": "switch_mapping", "role": "coordinator"},
+      {"type": "set_route", "name": "reviewer_to_l2", "value": "l2-new"},
+      {"type": "rename_source", "role": "coordinator"},
+      {"type": "archive_source", "role": "coordinator"},
+      {"type": "commit", "role": "coordinator"}
+    ],
+    "expected": {
+      "errors": ["SOURCE_STILL_PINNED"],
+      "committed": []
+    }
+  },
+  {
+    "name": "missing_mainline_restore_point_is_incomplete",
+    "roles": {
+      "coordinator": {
+        "profile": "l2_coordinator",
+        "source_task": "l2-old",
+        "target_l2": "user",
+        "mainline_restore_point": ""
+      }
+    },
+    "routes": {
+      "implementer_to_reviewer": "reviewer-old",
+      "reviewer_to_l2": "l2-old"
+    },
+    "events": [
+      {"type": "freeze", "role": "coordinator"},
+      {
+        "type": "create",
+        "role": "coordinator",
+        "receipt_kind": "thread",
+        "receipt": "l2-new",
+        "target_task": "l2-new"
+      },
+      {"type": "adopt", "role": "coordinator"},
+      {"type": "switch_mapping", "role": "coordinator"},
+      {"type": "set_route", "name": "reviewer_to_l2", "value": "l2-new"},
+      {"type": "unpin_source", "role": "coordinator"},
+      {"type": "rename_source", "role": "coordinator"},
+      {"type": "archive_source", "role": "coordinator"},
+      {"type": "commit", "role": "coordinator"}
+    ],
+    "expected": {
+      "errors": ["MAINLINE_RESTORE_POINT_MISSING"],
+      "committed": []
+    }
+  },
+  {
+    "name": "uncommitted_workspace_invisible_blocks_implementer",
+    "roles": {
+      "implementer": {
+        "profile": "l1_implementer",
+        "source_task": "impl-old",
+        "fixed_reviewer": "reviewer-old",
+        "target_l2": "l2-old",
+        "mainline_restore_point": "cwd:dirty-local",
+        "has_uncommitted": true,
+        "workspace_visible": false
+      }
+    },
+    "routes": {
+      "implementer_to_reviewer": "reviewer-old",
+      "reviewer_to_l2": "l2-old"
+    },
+    "events": [
+      {"type": "freeze", "role": "implementer"},
+      {
+        "type": "create",
+        "role": "implementer",
+        "receipt_kind": "thread",
+        "receipt": "impl-new",
+        "target_task": "impl-new"
+      },
+      {"type": "adopt", "role": "implementer"}
+    ],
+    "expected": {
+      "errors": ["WORKSPACE_NOT_VISIBLE"],
+      "committed": []
+    }
+  },
+  {
+    "name": "reviewer_route_before_adoption_fails",
+    "roles": {
+      "reviewer": {
+        "profile": "l1_reviewer",
+        "source_task": "reviewer-old",
+        "target_l2": "l2-old",
+        "mainline_restore_point": "packet:attempt-6"
+      }
+    },
+    "routes": {
+      "implementer_to_reviewer": "reviewer-old",
+      "reviewer_to_l2": "l2-old"
+    },
+    "events": [
+      {"type": "freeze", "role": "reviewer"},
+      {
+        "type": "create",
+        "role": "reviewer",
+        "receipt_kind": "thread",
+        "receipt": "reviewer-new",
+        "target_task": "reviewer-new"
+      },
+      {
+        "type": "set_route",
+        "name": "implementer_to_reviewer",
+        "value": "reviewer-new"
+      }
+    ],
+    "expected": {
+      "errors": ["REVIEWER_ROUTE_BEFORE_ADOPTION"],
+      "committed": [],
+      "routes": {
+        "implementer_to_reviewer": "reviewer-old",
+        "reviewer_to_l2": "l2-old"
+      }
+    }
+  },
+  {
+    "name": "reviewer_first_dual_l1_rotation_passes",
+    "rotation_order": ["reviewer", "implementer"],
+    "roles": {
+      "reviewer": {
+        "profile": "l1_reviewer",
+        "source_task": "reviewer-old",
+        "target_l2": "l2-old",
+        "mainline_restore_point": "packet:attempt-6",
+        "unresolved_findings": {
+          "IMPORTANT-2": "evidence:old-important-2"
+        }
+      },
+      "implementer": {
+        "profile": "l1_implementer",
+        "source_task": "impl-old",
+        "fixed_reviewer": "reviewer-new",
+        "target_l2": "l2-old",
+        "mainline_restore_point": "git:abc123",
+        "has_uncommitted": true,
+        "workspace_visible": true
+      }
+    },
+    "routes": {
+      "implementer_to_reviewer": "reviewer-old",
+      "reviewer_to_l2": "l2-old"
+    },
+    "events": [
+      {"type": "freeze", "role": "reviewer"},
+      {
+        "type": "create",
+        "role": "reviewer",
+        "receipt_kind": "thread",
+        "receipt": "reviewer-new",
+        "target_task": "reviewer-new"
+      },
+      {"type": "adopt", "role": "reviewer"},
+      {"type": "switch_mapping", "role": "reviewer"},
+      {
+        "type": "set_route",
+        "name": "implementer_to_reviewer",
+        "value": "reviewer-new"
+      },
+      {"type": "unpin_source", "role": "reviewer"},
+      {"type": "rename_source", "role": "reviewer"},
+      {"type": "archive_source", "role": "reviewer"},
+      {"type": "commit", "role": "reviewer"},
+      {"type": "freeze", "role": "implementer"},
+      {
+        "type": "create",
+        "role": "implementer",
+        "receipt_kind": "thread",
+        "receipt": "impl-new",
+        "target_task": "impl-new"
+      },
+      {"type": "adopt", "role": "implementer"},
+      {"type": "switch_mapping", "role": "implementer"},
+      {"type": "unpin_source", "role": "implementer"},
+      {"type": "rename_source", "role": "implementer"},
+      {"type": "archive_source", "role": "implementer"},
+      {"type": "commit", "role": "implementer"}
+    ],
+    "expected": {
+      "errors": [],
+      "committed": ["implementer", "reviewer"],
+      "routes": {
+        "implementer_to_reviewer": "reviewer-new",
+        "reviewer_to_l2": "l2-old"
+      },
+      "unresolved_findings": {
+        "implementer": [],
+        "reviewer": ["IMPORTANT-2"]
+      }
+    }
+  },
+  {
+    "name": "l2_and_both_l1_same_transaction_forbidden",
+    "roles": {
+      "coordinator": {
+        "profile": "l2_coordinator",
+        "source_task": "l2-old",
+        "target_l2": "user",
+        "mainline_restore_point": "queue:item-7"
+      },
+      "reviewer": {
+        "profile": "l1_reviewer",
+        "source_task": "reviewer-old",
+        "target_l2": "l2-old",
+        "mainline_restore_point": "packet:attempt-6"
+      },
+      "implementer": {
+        "profile": "l1_implementer",
+        "source_task": "impl-old",
+        "fixed_reviewer": "reviewer-old",
+        "target_l2": "l2-old",
+        "mainline_restore_point": "git:abc123"
+      }
+    },
+    "routes": {
+      "implementer_to_reviewer": "reviewer-old",
+      "reviewer_to_l2": "l2-old"
+    },
+    "events": [],
+    "expected": {
+      "errors": ["MULTI_ROLE_TRANSACTION_FORBIDDEN"],
+      "committed": []
+    }
+  },
+  {
+    "name": "adopted_without_cutover_does_not_resume",
+    "roles": {
+      "coordinator": {
+        "profile": "l2_coordinator",
+        "source_task": "l2-old",
+        "target_l2": "user",
+        "mainline_restore_point": "queue:item-7"
+      }
+    },
+    "routes": {
+      "implementer_to_reviewer": "reviewer-old",
+      "reviewer_to_l2": "l2-old"
+    },
+    "events": [
+      {"type": "freeze", "role": "coordinator"},
+      {
+        "type": "create",
+        "role": "coordinator",
+        "receipt_kind": "thread",
+        "receipt": "l2-new",
+        "target_task": "l2-new"
+      },
+      {"type": "adopt", "role": "coordinator"}
+    ],
+    "expected": {
+      "errors": [],
+      "committed": [],
+      "activation_identities": [],
+      "activated_actions": [],
+      "approval_cards": 0,
+      "blocker_reports": 0
+    }
+  },
+  {
+    "name": "auto_resume_activates_once_and_replay_is_idempotent",
+    "roles": {
+      "coordinator": {
+        "profile": "l2_coordinator",
+        "source_task": "l2-old",
+        "target_l2": "user",
+        "mainline_restore_point": "queue:item-7",
+        "authority_covers_next_action": true
+      }
+    },
+    "routes": {
+      "implementer_to_reviewer": "reviewer-old",
+      "reviewer_to_l2": "l2-old"
+    },
+    "events": [
+      {"type": "freeze", "role": "coordinator"},
+      {
+        "type": "create",
+        "role": "coordinator",
+        "receipt_kind": "thread",
+        "receipt": "l2-new",
+        "target_task": "l2-new"
+      },
+      {"type": "adopt", "role": "coordinator"},
+      {"type": "switch_mapping", "role": "coordinator"},
+      {"type": "set_route", "name": "reviewer_to_l2", "value": "l2-new"},
+      {"type": "unpin_source", "role": "coordinator"},
+      {"type": "rename_source", "role": "coordinator"},
+      {"type": "archive_source", "role": "coordinator"},
+      {"type": "commit", "role": "coordinator"},
+      {
+        "type": "send_cutover",
+        "role": "coordinator",
+        "message_type": "CUTOVER_COMMITTED",
+        "rotation_id": "ROT-AUTO",
+        "profile": "l2_coordinator",
+        "new_role_mapping": "l2-new",
+        "effective_routes": {
+          "implementer_to_reviewer": "reviewer-old",
+          "reviewer_to_l2": "l2-new"
+        },
+        "resume_mode": "auto_resume",
+        "resume_authority_ref": "authority:mainline-7",
+        "next_action": "dispatch:item-8",
+        "next_action_recipient": "implementer-old",
+        "next_stop_point": "reported:item-8",
+        "recovery_packet_ref": "packet:rot-auto"
+      },
+      {
+        "type": "send_cutover",
+        "role": "coordinator",
+        "message_type": "CUTOVER_COMMITTED",
+        "rotation_id": "ROT-AUTO",
+        "profile": "l2_coordinator",
+        "new_role_mapping": "l2-new",
+        "effective_routes": {
+          "implementer_to_reviewer": "reviewer-old",
+          "reviewer_to_l2": "l2-new"
+        },
+        "resume_mode": "auto_resume",
+        "resume_authority_ref": "authority:mainline-7",
+        "next_action": "dispatch:item-8",
+        "next_action_recipient": "implementer-old",
+        "next_stop_point": "reported:item-8",
+        "recovery_packet_ref": "packet:rot-auto"
+      }
+    ],
+    "expected": {
+      "errors": [],
+      "committed": ["coordinator"],
+      "activation_identities": ["ROT-AUTO|l2_coordinator|l2-new"],
+      "activated_actions": ["coordinator:dispatch:item-8"],
+      "approval_cards": 0,
+      "blocker_reports": 0
+    }
+  },
+  {
+    "name": "decision_required_creates_one_card_without_resume",
+    "roles": {
+      "coordinator": {
+        "profile": "l2_coordinator",
+        "source_task": "l2-old",
+        "target_l2": "user",
+        "mainline_restore_point": "queue:item-7"
+      }
+    },
+    "routes": {
+      "implementer_to_reviewer": "reviewer-old",
+      "reviewer_to_l2": "l2-old"
+    },
+    "events": [
+      {"type": "freeze", "role": "coordinator"},
+      {
+        "type": "create",
+        "role": "coordinator",
+        "receipt_kind": "thread",
+        "receipt": "l2-new",
+        "target_task": "l2-new"
+      },
+      {"type": "adopt", "role": "coordinator"},
+      {"type": "switch_mapping", "role": "coordinator"},
+      {"type": "set_route", "name": "reviewer_to_l2", "value": "l2-new"},
+      {"type": "unpin_source", "role": "coordinator"},
+      {"type": "rename_source", "role": "coordinator"},
+      {"type": "archive_source", "role": "coordinator"},
+      {"type": "commit", "role": "coordinator"},
+      {
+        "type": "send_cutover",
+        "role": "coordinator",
+        "message_type": "CUTOVER_COMMITTED",
+        "rotation_id": "ROT-DECISION",
+        "profile": "l2_coordinator",
+        "new_role_mapping": "l2-new",
+        "effective_routes": {
+          "implementer_to_reviewer": "reviewer-old",
+          "reviewer_to_l2": "l2-new"
+        },
+        "resume_mode": "decision_required",
+        "resume_authority_ref": "authority:decision-gate-8",
+        "next_action": "request:milestone-8",
+        "next_action_recipient": "user",
+        "next_stop_point": "decision:milestone-8",
+        "recovery_packet_ref": "packet:rot-decision"
+      }
+    ],
+    "expected": {
+      "errors": [],
+      "committed": ["coordinator"],
+      "activated_actions": [],
+      "approval_cards": 1,
+      "blocker_reports": 0
+    }
+  },
+  {
+    "name": "blocked_reports_once_without_resume",
+    "roles": {
+      "coordinator": {
+        "profile": "l2_coordinator",
+        "source_task": "l2-old",
+        "target_l2": "user",
+        "mainline_restore_point": "queue:item-7",
+        "resume_blocker": "identity-drift"
+      }
+    },
+    "routes": {
+      "implementer_to_reviewer": "reviewer-old",
+      "reviewer_to_l2": "l2-old"
+    },
+    "events": [
+      {"type": "freeze", "role": "coordinator"},
+      {
+        "type": "create",
+        "role": "coordinator",
+        "receipt_kind": "thread",
+        "receipt": "l2-new",
+        "target_task": "l2-new"
+      },
+      {"type": "adopt", "role": "coordinator"},
+      {"type": "switch_mapping", "role": "coordinator"},
+      {"type": "set_route", "name": "reviewer_to_l2", "value": "l2-new"},
+      {"type": "unpin_source", "role": "coordinator"},
+      {"type": "rename_source", "role": "coordinator"},
+      {"type": "archive_source", "role": "coordinator"},
+      {"type": "commit", "role": "coordinator"},
+      {
+        "type": "send_cutover",
+        "role": "coordinator",
+        "message_type": "CUTOVER_COMMITTED",
+        "rotation_id": "ROT-BLOCKED",
+        "profile": "l2_coordinator",
+        "new_role_mapping": "l2-new",
+        "effective_routes": {
+          "implementer_to_reviewer": "reviewer-old",
+          "reviewer_to_l2": "l2-new"
+        },
+        "resume_mode": "blocked",
+        "resume_authority_ref": "authority:mainline-7",
+        "next_action": "report:identity-drift",
+        "next_action_recipient": "user",
+        "next_stop_point": "blocker:identity-drift",
+        "recovery_packet_ref": "packet:rot-blocked"
+      }
+    ],
+    "expected": {
+      "errors": [],
+      "committed": ["coordinator"],
+      "activated_actions": [],
+      "approval_cards": 0,
+      "blocker_reports": 1
+    }
+  },
+  {
+    "name": "incomplete_cutover_forbids_activation_package",
+    "roles": {
+      "coordinator": {
+        "profile": "l2_coordinator",
+        "source_task": "l2-old",
+        "target_l2": "user",
+        "mainline_restore_point": "queue:item-7"
+      }
+    },
+    "routes": {
+      "implementer_to_reviewer": "reviewer-old",
+      "reviewer_to_l2": "l2-old"
+    },
+    "events": [
+      {"type": "freeze", "role": "coordinator"},
+      {
+        "type": "create",
+        "role": "coordinator",
+        "receipt_kind": "thread",
+        "receipt": "l2-new",
+        "target_task": "l2-new"
+      },
+      {"type": "adopt", "role": "coordinator"},
+      {"type": "switch_mapping", "role": "coordinator"},
+      {
+        "type": "send_cutover",
+        "role": "coordinator",
+        "message_type": "CUTOVER_COMMITTED",
+        "rotation_id": "ROT-INCOMPLETE",
+        "profile": "l2_coordinator",
+        "new_role_mapping": "l2-new",
+        "effective_routes": {
+          "implementer_to_reviewer": "reviewer-old",
+          "reviewer_to_l2": "l2-old"
+        },
+        "resume_mode": "auto_resume",
+        "resume_authority_ref": "authority:mainline-7",
+        "next_action": "dispatch:item-8",
+        "next_action_recipient": "implementer-old",
+        "next_stop_point": "reported:item-8",
+        "recovery_packet_ref": "packet:rot-incomplete"
+      }
+    ],
+    "expected": {
+      "errors": ["CUTOVER_NOT_COMPLETE"],
+      "committed": [],
+      "activation_identities": [],
+      "activated_actions": []
+    }
+  }
+]
