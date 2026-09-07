@@ -1,74 +1,77 @@
 # Codex 任务换届
 
-`codex-task-rotation` 用于把已经过长、注意力受污染或角色失配的 Codex 任务，安全切换到干净的新任务。它轮换任务承载者，不轮换事实、合同、权限、状态或汇报链，也不搬运整段聊天历史。
+`codex-task-rotation` 用于把上下文过长、注意力受污染、角色绑定失真或回传不稳定的 Codex 任务，安全替换为干净的新任务。它只轮换任务承载者，不改变外部角色合同、事实、权限、状态、路由或恢复点。
 
 ## 什么时候使用
 
-- 任务越来越长，旧工具输出和被推翻方案干扰当前判断。
-- 任务角色、项目路径或工作区映射已经偏离。
-- 旧任务无法稳定主动回传，继续修补成本高于换届。
-- 一组互斥角色需要整体更换，并保持唯一角色归属。
+- 长任务中的旧工具输出和被推翻方案持续干扰判断。
+- 任务标题、项目映射或真实职责已经偏离。
+- 旧任务无法稳定回传，继续修补成本高于换届。
+- 同一稳定角色需要切换到新的 Codex 任务，同时保留可恢复边界。
 
-以下情况不要换届：只需重命名、压缩当前对话、移动同一任务的工作区，或普通里程碑交接。
+只需重命名、压缩对话、移动同一任务的工作环境或进行普通里程碑交接时，不使用本 Skill。
 
-## 如何调用
-
-明确调用：
+## 调用
 
 ```text
 使用 $codex-task-rotation 预览并安全更换当前 Codex 任务。
 ```
 
-技能先给出换届预览；只有已经获得明确换届授权时，才执行创建和归档动作。
+Skill 先给出只读 preview；只有取得明确换届授权后，才创建目标任务和退役来源任务。
+
+## 必要输入
+
+换届前必须提供或能够从权威位置读取：
+
+```yaml
+role_id: <稳定角色 ID>
+role_contract_ref: <角色卡、MANDATE、项目合同或等价权威>
+source_task: <当前角色持有者>
+adoption_report_to: <采用结果接收者>
+inbound_routes: <完整输入路由；无则明确为空>
+outbound_routes: <完整输出路由；无则明确为空>
+authority_refs: <现有权限与保留决定>
+mainline_restore_point: <唯一恢复点>
+```
+
+Skill 不内置 L1、L2、L3、秘书、部长、项目负责人或审查者类型，也不根据标题推断角色。独立审查是外部合同中的可选路由：合同声明时保留，未声明时不新增。
+
+## 核心流程
+
+1. `preview` 锁定 `rotation_id + role_id`、外部合同、真实现场、完整路由和恢复点。
+2. 阶段 A 冻结来源任务并创建一次；只有 `clientThreadId` 时记录后结束，不重试。
+3. 新任务 fresh 核对并向指定接收者返回 `ADOPTED` 或 `BLOCKED`，然后结束。
+4. 阶段 B 切换唯一角色映射和合同指定路由，退役并归档来源任务。
+5. 全部门禁成立后发送一次 `CUTOVER_COMMITTED`；目标按既有主线授权执行一次、待命、请求决定或报告 blocker。
+
+全程不持续等待或轮询。同一激活 identity 重放不重复执行。
+
+## 旧版兼容边界
+
+`v1.1.0` 是最后一个内置 `l3_coordinator`、`l2_coordinator`、`l1_implementer` 和 `l1_reviewer` 的已发布版本。当前候选是破坏性接口变更：旧恢复包不能自动映射到新的组织角色，也不能自动补齐固定 reviewer 或固定部门路由。
+
+处理旧包时保留来源任务和原路由；取得现行外部角色合同后重新 preview。旧标签继续保留历史实现，不修改既有发布记录。
 
 ## 安装
 
-使用已登录 GitHub CLI 安装到当前用户的 Codex：
+使用已登录 GitHub CLI 安装已发布版本：
 
 ```powershell
 gh skill install Solismuchengxue/skill_codex_task_rotation codex-task-rotation --agent codex --scope user
 ```
 
-安装后仍须显式使用 `$codex-task-rotation`；技能不会被普通相似请求隐式调用。
-
-## 角色 profile
-
-| profile | 恢复重点 | 汇报链 |
-| --- | --- | --- |
-| `l3_coordinator` | 跨部门依赖、容量/优先级冲突、用户决定与七个 L2 路由 | 七个 L2 / 用户 ↔ 新 L3；不接触 L1 |
-| `l2_coordinator` | 队列、角色映射、授权门、未决判断与主线恢复点 | 实施者 → reviewer → 新 L2 |
-| `l1_implementer` | 真实写入现场、白名单、测试、固定 reviewer 与回滚 | 只向固定 reviewer 交包 |
-| `l1_reviewer` | Review identity、未关闭 findings、范围与目标 L2 | 只向 L2 汇总 |
-
-L2 可以直接指派两个 L1，但实施者不得直接向 L2或用户汇报，reviewer 不直接指挥实施者。
-
-L3 只在七个 L2 与用户之间协调：可向对应 L2 下发协调方向，或向用户形成里程碑审批卡；不得直接指派 L1、验收项目 Output，或代替 L2/用户批准项目状态、容量、跨部门优先级及高风险动作。
-
-## 核心流程
-
-1. 阶段 A 核对来源、冻结旧任务实施并形成指针式恢复包；旧任务、现场和映射仍可恢复。
-2. 每个 `rotation_id + role` 只创建一次；只得到 `clientThreadId` 时记录待创建并结束，后续显式 `recover` 仍在阶段 A 做一次有界对账。
-3. 新任务只读核对后主动返回 `ADOPTED` 或精确 `BLOCKED`；回传后结束。
-4. 目标采用通过后，阶段 B 同时验证唯一角色映射、活动路由、未决证据与主线恢复点；旧任务必须取消置顶、退役改名并归档。
-5. 阶段 B 完整后，换届控制者向新目标发送一次 `CUTOVER_COMMITTED`。目标按 `auto_resume`、`standby`、`decision_required` 或 `blocked` 执行一次已有主线动作、无副作用待命、形成一张真实审批卡或只报 blocker。
-6. 同一激活 identity 的重放不会重复执行或派发。全程不等待、不轮询、不因暂不可见而重建。
-7. 任一步失败都保留或恢复旧任务。换届执行结果只报 `Reported`，不自我 `Accepted`。
-
-默认一次只轮换一个角色。两个 L1 都必须轮换时，先 reviewer、后 implementer，并验证最终链路“新实施者 → 新 reviewer → 原 L2”；不得在同一事务中同时轮换 L2 与两个 L1。
+安装后仍需显式使用 `$codex-task-rotation`；普通相似请求不会隐式触发。
 
 ## 文档导航
 
-| 文档 | 用途 | 状态 |
-| --- | --- | --- |
-| [项目蓝图](docs/blueprint.md) | 定义目标、范围和成功标准 | 现行 |
-| [设计说明](DESIGN.md) | 架构概要、关键原则和详细协议索引 | 现行 |
-| [换届协议](skills/codex-task-rotation/references/rotation_protocol.md) | 执行、采用、切换和恢复规则 | 现行 |
-| [恢复包模板](skills/codex-task-rotation/references/handoff_packet.md) | 零上下文新任务的最小输入 | 现行 |
-| [L3 组织协调者 profile](skills/codex-task-rotation/references/l3_coordinator.md) | 七个 L2 路由、跨部门事项和用户决定门 | 现行 |
-| [L2 协调者 profile](skills/codex-task-rotation/references/l2_coordinator.md) | L2 队列、映射、授权门和主线恢复 | 现行 |
-| [L1 实施者 profile](skills/codex-task-rotation/references/l1_implementer.md) | 写入现场、白名单、测试和 reviewer 路由 | 现行 |
-| [L1 审查者 profile](skills/codex-task-rotation/references/l1_reviewer.md) | Review identity、findings 延续和 L2 汇总 | 现行 |
+| 文档 | 用途 |
+| --- | --- |
+| [项目蓝图](docs/blueprint.md) | 项目意图、范围与成功标准 |
+| [设计说明](DESIGN.md) | 架构概要和详细协议索引 |
+| [外部角色合同](skills/codex-task-rotation/references/role_contract.md) | 角色身份、路由与权限输入 |
+| [换届协议](skills/codex-task-rotation/references/rotation_protocol.md) | 两阶段切换、激活与恢复 |
+| [恢复包](skills/codex-task-rotation/references/handoff_packet.md) | 新任务的最小入口格式 |
 
 ## 当前状态
 
-`v1.1.0` 是当前已发布版本，提供四个 profile，并新增通用 `standby`。发布前以 12 个基础状态回放和 26 个角色事件回放验证两阶段切换、L3 权限边界、七个 L2 路由、来源冻结、未决用户决定与激活门。技能继续保持 explicit-only；真实试点证据仅在维护者本地保存。当前项目未附加开源许可证，后续许可选择仍待项目维护者决定。
+当前工作树实现外部角色合同候选，使用 12 个基础状态回放和 12 个角色合同事件回放验证通用角色、直接汇报、可选审查、路由漂移、采用接收者、现场可见性、standby 和幂等激活。该候选尚未 commit、push、打 tag 或发布；公开 `v1.1.0` 仍是旧接口。
