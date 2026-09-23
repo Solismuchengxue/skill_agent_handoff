@@ -54,11 +54,9 @@ Skill 不内置 L1、L2、L3、秘书、部长、项目负责人或审查者类�
 
 ## 安装
 
-使用已登录 GitHub CLI 安装已发布版本：
+维护者已验证固定提交 `b667180b0233e09bbda5978b6b1aa9086cc76d5b` 导出的本地安装包，完成普通目录切换和显式加载验收；本次源码交付不附带安装包下载。制品身份、安装证据、更新与回滚边界见[固定安装验收报告](docs/fixed_install_package_review.md)。
 
-```powershell
-gh skill install Solismuchengxue/skill_codex_task_rotation codex-task-rotation --agent codex --scope user
-```
+普通安装目录不会跟随源码编辑自动更新。后续更新必须重新选择固定提交、生成并核验候选、取得消费入口切换授权，再验证新会话加载。不要用未固定版本的安装命令代替本包交付；历史 `v1.1.0` 是旧接口，不是当前接口的安装或回滚替代品。
 
 安装后仍需显式使用 `$codex-task-rotation`；普通相似请求不会隐式触发。
 
@@ -71,7 +69,8 @@ gh skill install Solismuchengxue/skill_codex_task_rotation codex-task-rotation -
 | [外部角色合同](skills/codex-task-rotation/references/role_contract.md) | 角色身份、路由与权限输入 |
 | [换届协议](skills/codex-task-rotation/references/rotation_protocol.md) | 两阶段切换、激活与恢复 |
 | [恢复包](skills/codex-task-rotation/references/handoff_packet.md) | 新任务的最小入口格式 |
+| [固定安装验收报告](docs/fixed_install_package_review.md) | 固定提交、制品、加载证据和交付收口 |
 
 ## 当前状态
 
-当前工作树实现外部角色合同候选，使用 12 个基础状态回放和 12 个角色合同事件回放验证通用角色、直接汇报、可选审查、路由漂移、采用接收者、现场可见性、standby 和幂等激活。该候选尚未 commit、push、打 tag 或发布；公开 `v1.1.0` 仍是旧接口。
+外部角色合同实现已形成固定提交，使用 12 个基础状态回放和 12 个角色合同事件回放验证通用角色、直接汇报、可选审查、路由漂移、采用接收者、现场可见性、standby 和幂等激活。维护者本机固定安装状态为 `INSTALLED_LOAD_VERIFIED`，真实换届为 `NOT_RUN`。源码交付与版本发布分开：新版本 tag、Release 和安装资产仍待独立决定，历史 `v1.1.0` 保留旧接口。证据时效、适用范围与交付边界统一见验收报告。
