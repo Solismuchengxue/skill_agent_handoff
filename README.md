@@ -75,7 +75,7 @@ Skill 不内置 L1、L2、L3、秘书、部长、项目负责人或审查者类�
 
 ## 当前状态
 
-截至 2026-10-17，本次只交付 `v2.0.0` 固定实现的名称迁移：正式技能为五文件／20,978 字节，`allow_implicit_invocation=false` 保持；工作区七文件候选未发布。既有 tag、Release、ZIP 和 manifest 不改写，也不增加功能或支持平台。安装、桌面核验、第二次冷重启未测及旧源码清理阻塞的分层状态，见[固定安装验收报告](docs/fixed_install_package_review.md#当前命名迁移状态)。
+截至 2026-10-17，本次名称迁移已获 D60 `NAMING_MIGRATION_ACCEPTED_SCOPE_LIMITED`：正式技能仍为五文件／20,978 字节，`allow_implicit_invocation=false` 保持；工作区七文件候选未发布。既有 tag、Release、ZIP 和 manifest 不改写，也不增加功能或支持平台。本次重启后的权限／根有限复验通过，旧源码目录已由用户移除；checkpoint 外置保全及剩余未知见[固定安装验收报告](docs/fixed_install_package_review.md#当前命名迁移状态)。此结论不外推未来所有重启或真实换届；上轮收口（2026-10-17）仅作本地文档同步，当时未追加提交或推送。
 
 ### 历史实现与验证记录
 
