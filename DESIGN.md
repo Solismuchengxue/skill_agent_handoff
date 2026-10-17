@@ -1,7 +1,9 @@
-# Codex 任务换届设计
+# Agent Handoff / 任务交接设计
 
-状态：外部角色合同实现已固定提交；本机固定安装加载已验证；新版本发布待决定
+既有实现状态（历史记录）：外部角色合同实现已固定提交；本机固定安装加载已验证；新版本发布待决定
 更新触发：换届阶段、幂等规则、角色合同接口、工作区选择或采用协议变化
+
+本次命名交付（2026-10-17）仅派生固定 `v2.0.0` 的五文件实现，未发布工作区候选、未改协议或调用权限。下列既有实现状态保留原时点；当前安装及迁移限制统一见[固定安装验收报告](docs/fixed_install_package_review.md#当前命名迁移状态)。
 
 ## 当前结论
 
@@ -63,9 +65,9 @@ flowchart LR
 
 ## 详细协议
 
-- [外部角色合同](skills/codex-task-rotation/references/role_contract.md)
-- [换届协议](skills/codex-task-rotation/references/rotation_protocol.md)
-- [恢复包](skills/codex-task-rotation/references/handoff_packet.md)
+- [外部角色合同](skills/agent-handoff/references/role_contract.md)
+- [换届协议](skills/agent-handoff/references/rotation_protocol.md)
+- [恢复包](skills/agent-handoff/references/handoff_packet.md)
 
 ## 兼容性
 

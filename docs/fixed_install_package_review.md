@@ -91,3 +91,34 @@ README、DESIGN、蓝图和本报告已分离源码、制品、安装、加载�
 此前同日通过 `gh api repos/Solismuchengxue/skill_codex_task_rotation/releases` 取得两条可见正式 Release：`v1.1.0`（2026-08-31T14:22:45Z）及 `v1.0.0`（2026-08-31T12:45:14Z），均非 draft、非 prerelease。认证状态检查失败与公开 API 读取成功是独立事实，不宣称认证已修复；SSH 查询成功也不依赖该认证检查结论。
 
 此表是明确的推送前快照，不应解释为文档提交后的 main 状态。源码普通推送不等于新版本发布：本次不创建 tag、Release 或上传资产，不安装、不改变配置、不执行真实换届。版本号、迁移说明与新版本发布仍待独立决定；外部验收由授权验收方完成。
+
+## 名称映射（2026-10-17）
+
+当前项目／仓库名称为 `skill_agent_handoff`，技能 ID 为 `agent-handoff`，显示名为 `Agent Handoff / 任务交接`，当前源码目录为 `skills/agent-handoff`。本报告前文保留原始仓库、技能子树、包名、哈希和验收时点，不改写历史。
+
+正式五文件的命名派生仅以 `v2.0.0` 对应提交 `932b8862f7ade4093509ffee142c7cf1592effb6` 为实现基线，替换技能标识与显示名；原协议、依赖及 `allow_implicit_invocation=false` 不变，不扩大支持平台或动作权限。工作区未发布候选不属于本次纯命名交付；正式五文件已完成命名迁移的文件完整性核验与显式入口全文读取；这不等于自动发现、真实换届或完整桌面冷重启验收。原 tag、Release、ZIP 与 manifest 内容保持不变。
+
+### 当前命名迁移状态
+
+以下为 2026-10-17 的命名迁移补充；前文保留原证据日期，不把历史安装、回滚或待发布描述当作当前动作授权。本次不创建或修改 tag、Release、ZIP、manifest，也不发布开发候选。
+
+| 层 | 当前事实 | 限制 |
+| --- | --- | --- |
+| 正式实现 | 固定 `v2.0.0` 提交的五文件名称派生，共 20,978 字节 | 仅替换技能 ID 与显示名，协议不升级；policy=false、无 dependencies |
+| 开发候选 | 工作区另有七文件／69,577 字节候选 | 未纳入本次提交或正式安装，不把候选提示语、控制通知或恢复策略发布 |
+| 安装与入口 | 五文件集合、大小、SHA256 和显式入口全文读取已核对 | 文件读取不冒充原生选择器发现、隐式调用或真实换届通过 |
+| 桌面实际回合 | 既有聊天重选“请求批准→帮我批准”后，真实新 cwd／Git 根、workspace-write／on-request／auto_review 及新根＋各自原可视化目录已独立核同 | CLI cold 回执不能替代 Desktop 实际回合 |
+| 再次完整冷重启 | 修正权限后的第二次完整 Desktop 冷重启为 `NOT_RUN` | 不把侧进程或当前回合检查称跨重启验收 |
+| 配置边界 | 本次助手未写全局配置 | 重启前后历史配置哈希变化原因 `UNKNOWN`，不声称跨重启字节未变 |
+| 旧安装入口 | 仅已核同的旧五文件入口送入 Windows 回收站，仍可恢复 | 未永久删除或清空回收站 |
+| 旧源码副本 | `skill_codex_task_rotation` 完整保留，状态 `RECYCLE_BLOCKED` | Windows 权限拒绝后不重试、不换删除通道、不改 ACL／所有权／属性；不扩大为纯命名 Git 交付阻塞 |
+
+名称派生后正式五文件如下；它不是既有 `v2.0.0` ZIP 的重新生成或替换：
+
+| 相对路径 | 字节 | SHA256 |
+| --- | ---: | --- |
+| `SKILL.md` | 4555 | `105e6639a9feeee7f759436a8c63a55c2ff9ab11740bae7ac8adb6e268ab2d85` |
+| `agents/openai.yaml` | 308 | `f68a69a792f2c6f63c0e88481ff9bffb7bac429dda424d02af3db7606334f1da` |
+| `references/handoff_packet.md` | 4617 | `7beed872b8aca14447c2a708b463f228e6404a90f30d3405ce58a7494186bf9c` |
+| `references/role_contract.md` | 3761 | `800990bf399a50cc6073995725de7d5ee170d1246786f6ba6127b6176b30b8f4` |
+| `references/rotation_protocol.md` | 7737 | `2a5e64ab9ccd2aeca3e20984884acf20beca0239aaa0deb62c8bd6ec848b17be` |

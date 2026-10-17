@@ -14,7 +14,7 @@
 ## 共用模板
 
 ```markdown
-# Codex 任务换届恢复包
+# Agent Handoff / 任务交接恢复包
 
 rotation_id: <稳定身份>
 role_id: <外部合同中的稳定角色 ID>

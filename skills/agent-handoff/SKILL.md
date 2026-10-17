@@ -1,9 +1,9 @@
 ---
-name: codex-task-rotation
+name: agent-handoff
 description: Use when a Codex task must be replaced because its context, attention, role binding, workspace mapping, or reporting reliability has degraded; not for renaming, conversation compression, or moving the same task between environments.
 ---
 
-# Codex 任务换届
+# Agent Handoff / 任务交接
 
 ## 目标
 
@@ -11,7 +11,7 @@ description: Use when a Codex task must be replaced because its context, attenti
 
 ## 调用边界
 
-- 只接受 `$codex-task-rotation` 显式调用或明确换届授权。
+- 只接受 `$agent-handoff` 显式调用或明确换届授权。
 - `preview` 只读形成范围、恢复点和风险。
 - `rotate` 在明确授权内执行两阶段换届。
 - `recover` 只对账原 `rotation_id`，不扩大授权。
