@@ -1,7 +1,7 @@
 interface:
   display_name: "Agent Handoff / 任务交接"
-  short_description: "按角色保留项目事实、权限与汇报链，安全轮换 Codex 执行任务"
-  default_prompt: "使用 $agent-handoff 为当前角色生成换届预览并安全轮换任务。"
+  short_description: "在同一个本地项目直接创建一个接班聊天，由接班判断并继续剩余工作"
+  default_prompt: "$agent-handoff"
 
 policy:
   allow_implicit_invocation: false
