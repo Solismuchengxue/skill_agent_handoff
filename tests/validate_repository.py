@@ -19,6 +19,7 @@ def text_files() -> list[Path]:
         for path in ROOT.rglob("*")
         if path.is_file()
         and ".git" not in path.parts
+        and path.relative_to(ROOT).parts[0] != "tmp"
         and (path.name in TEXT_NAMES or path.suffix.lower() in TEXT_SUFFIXES)
     )
 

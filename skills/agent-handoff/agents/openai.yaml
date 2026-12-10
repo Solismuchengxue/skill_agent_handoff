@@ -1,6 +1,6 @@
 interface:
   display_name: "Agent Handoff / 任务交接"
-  short_description: "在同一个本地项目直接创建一个接班聊天，由接班判断并继续剩余工作"
+  short_description: "在同一目录创建一个接班聊天，确认收到交接后归档来源"
   default_prompt: "$agent-handoff"
 
 policy:
