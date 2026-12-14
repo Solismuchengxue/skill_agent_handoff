@@ -48,6 +48,21 @@ class VerifyLocalProjectTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "does not match"):
             self.module.verify_project(self.database, PROJECT, ROOT + r"\child")
 
+    def test_same_directory_cannot_substitute_for_source_project_id(self):
+        self.register([ROOT], key="other-project", identifier="other-project")
+        with self.assertRaisesRegex(ValueError, "unique"):
+            self.module.verify_project(self.database, PROJECT, ROOT)
+
+        self.register([r"F:\Other"])
+        with self.assertRaisesRegex(ValueError, "does not match"):
+            self.module.verify_project(self.database, PROJECT, ROOT)
+
+    def test_rejects_drive_relative_path_even_when_registration_matches(self):
+        relative = r"F:Work\Handoff"
+        self.register([relative])
+        with self.assertRaisesRegex(ValueError, "absolute Windows path"):
+            self.module.verify_project(self.database, PROJECT, relative)
+
     def test_rejects_multi_root_project_even_if_one_root_matches(self):
         self.register([ROOT, r"F:\Other"])
         with self.assertRaisesRegex(ValueError, "one root"):
