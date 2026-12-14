@@ -19,6 +19,7 @@
 ## 验证规则
 
 - 变更技能后运行 `skill-creator` 的 `quick_validate.py`。
+- 修改创建回执规则时，用[同一组离线用例](tests/creation_receipts.md)对照原稿和修订稿，核对正反例及归档边界，区分静态核对和真实桌面结果。
 - 从仓库根运行 `python -B tests/validate_repository.py` 检查 UTF-8、尾随空白、末尾换行和 Markdown 相对链接，并运行 `git diff --check`。
 - 运行 `python -B -m unittest discover -s tests -v` 验证 Windows 项目补查。将本次进程的临时目录指向根级 `tmp/`，测试只使用合成登记。
 - 用隔离数据验证受影响的脚本。源码检查、本机安装和原生桌面结果分别记录，真实聊天验证与安装须有对应授权。

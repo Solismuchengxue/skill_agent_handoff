@@ -32,7 +32,8 @@ Windows 漏项时，脚本只验证已知的原生 `projectId` 与登记根、�
 本技能用 `create_thread` 在已核实的项目内新建 Local 聊天，交接稿作为首轮提示。`fork_thread` 的当前参数没有首轮提示和标题。桌面的 [Handoff](https://learn.chatgpt.com/docs/environments/git-worktrees) 用于在 Local 与 Worktree 间移动聊天和 Git 工作。
 
 - 创建时默认传入原名 `title`。当前接口用 `model` 和 `thinking` 指定模型和思考强度，聊天元数据中的思考强度字段为 `reasoningEffort`。技能未自动复制来源配置。核验实际设置时以接班自身可读的元数据为准，缺项记为未知。可选项取决于[宿主和账户](https://learn.chatgpt.com/docs/models)。
-- 准备中或结果未决时沿原收据对账，保留返回的 `clientThreadId` 或 `threadId`。`wait_threads` 也会在需要处理时返回，判断首轮是否完成要看实际状态和接班报告。归档另查来源回执。
+- 创建指令、标识和状态分别取自原收据。来源只转达工具实际返回的指令，普通收据用文字报告。`clientThreadId` 用于对账，不能替代真实 `threadId`。结果未决时沿原记录核对，禁止重试创建。
+- `wait_threads` 也会在需要处理时返回，判断首轮是否完成要看实际状态和接班报告。归档另查来源回执。
 - 接班比对原生派发来源、交接稿中的来源 ID 和来源元数据，核实主机、目录、接班自身 ID 与本次授权。仅向已核实的来源调用 `set_thread_archived`。回执须能确认目标为该来源且 `archived=true`。接班随后报告实际进展、待命或阻塞。
 
 ## 交付与验证
